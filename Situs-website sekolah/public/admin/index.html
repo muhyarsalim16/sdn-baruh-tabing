@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin – SD Negeri Baruh Tabing</title>
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--tx:#0f172a;--mut:#64748b;--bd:#e2e8f0;--pri:#1d4ed8;--dan:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1120;--card:#111a2e;--tx:#e2e8f0;--mut:#94a3b8;--bd:#24304a;--pri:#3b82f6;--dan:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:14px}
+h1{font-size:20px;margin:0}h2{font-size:17px;margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:120px;resize:vertical}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;background:var(--pri);color:#fff}
+button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+button.dan{background:transparent;color:var(--dan);border:1px solid var(--bd)}
+button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{justify-content:space-between}
+.item{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--bd)}
+.item:first-child{border-top:0}
+.thumb{width:64px;height:48px;border-radius:8px;background:var(--bd) center/cover;flex:none}
+.grow{flex:1;min-width:0}.t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m{font-size:12px;color:var(--mut)}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--bd)}
+#msg{position:sticky;top:8px;z-index:5;padding:10px 14px;border-radius:10px;font-weight:600;margin-bottom:12px;display:none}
+#msg.ok{display:block;background:#dcfce7;color:#166534}#msg.err{display:block;background:#fee2e2;color:#991b1b}
+.hide{display:none!important}
+.prev{max-width:240px;border-radius:10px;margin-top:8px;display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="msg"></div>
+
+  <!-- Login -->
+  <div id="loginView" class="card" style="max-width:380px;margin:12vh auto 0">
+    <h1>Admin Website SDN Baruh Tabing</h1>
+    <p class="m">Masukkan kata sandi admin.</p>
+    <label for="pw">Kata sandi</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <div class="row" style="margin-top:14px"><button id="btnLogin">Masuk</button></div>
+  </div>
+
+  <!-- Panel -->
+  <div id="panel" class="hide">
+    <div class="row sp" style="margin:6px 0 14px">
+      <h1>Kelola Berita &amp; Pengumuman</h1>
+      <div class="row"><a href="/" target="_blank" class="m">Lihat website ↗</a><button class="sec" id="btnOut">Keluar</button></div>
+    </div>
+
+    <div class="card" id="listCard">
+      <div class="row sp"><h2>Daftar (yang paling atas tampil paling dulu)</h2><button id="btnNew">+ Tambah baru</button></div>
+      <div id="list"></div>
+    </div>
+
+    <div class="card hide" id="editCard">
+      <h2 id="editTitle">Tambah</h2>
+      <label for="fTitle">Judul *</label><input id="fTitle" maxlength="140">
+      <div class="grid2">
+        <div><label for="fCat">Kategori</label>
+          <select id="fCat"><option>Pengumuman</option><option>Berita</option><option>Prestasi</option></select></div>
+        <div><label for="fDate">Tanggal</label><input id="fDate" type="date"></div>
+      </div>
+      <label for="fAuthor">Penulis</label><input id="fAuthor" value="Admin Sekolah" maxlength="60">
+      <label for="fExc">Ringkasan (tampil di kartu) *</label><textarea id="fExc" style="min-height:70px" maxlength="260"></textarea>
+      <label for="fBody">Isi lengkap * <span class="m">(kosongkan satu baris untuk pindah paragraf)</span></label><textarea id="fBody"></textarea>
+      <label>Gambar (opsional)</label>
+      <input id="fFile" type="file" accept="image/jpeg,image/png,image/webp">
+      <img id="prev" class="prev hide" alt="">
+      <div class="row" style="margin-top:6px"><button class="dan hide" id="btnRmImg" type="button">Hapus gambar</button></div>
+      <div class="row" style="margin-top:16px"><button id="btnSave">Simpan &amp; terbitkan</button><button class="sec" id="btnCancel">Batal</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const STYLE = {
+  Pengumuman: { gradient: "from-rose-600 to-pink-600", icon: "fa-bullhorn" },
+  Berita: { gradient: "from-primary-600 to-sky-600", icon: "fa-newspaper" },
+  Prestasi: { gradient: "from-amber-500 to-orange-600", icon: "fa-trophy" }
+};
+let token = sessionStorage.getItem("tok") || "", items = [], editing = null, img = "";
+
+function say(t, ok = true) { const m = $("msg"); m.textContent = t; m.className = ok ? "ok" : "err"; clearTimeout(say.t); say.t = setTimeout(() => (m.className = ""), 5000); }
+async function api(path, method = "GET", body) {
+  const r = await fetch("/api/" + path, { method, headers: { "content-type": "application/json", ...(token ? { authorization: "Bearer " + token } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== "login") { logout(); throw new Error(d.error || "Sesi habis"); }
+  if (!r.ok) throw new Error(d.error || "Terjadi kesalahan (" + r.status + ")");
+  return d;
+}
+function logout() { token = ""; sessionStorage.removeItem("tok"); $("panel").classList.add("hide"); $("loginView").classList.remove("hide"); }
+function fmtDate(iso) { const [y, m, d] = iso.split("-").map(Number); return `${d} ${BULAN[m - 1]} ${y}`; }
+function today() { return new Date().toISOString().slice(0, 10); }
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+async function enter() {
+  $("loginView").classList.add("hide"); $("panel").classList.remove("hide");
+  try {
+    const d = await api("news");
+    items = Array.isArray(d) ? d : [{ id: 1, title: "Selamat Datang di Website Resmi SD Negeri Baruh Tabing", category: "Pengumuman", date: "29 November 2026", dateISO: "2026-11-29", author: "Admin Sekolah", gradient: STYLE.Pengumuman.gradient, icon: STYLE.Pengumuman.icon, excerpt: "Website ini hadir sebagai sarana informasi bagi orang tua, peserta didik, dan masyarakat.", content: "SD Negeri Baruh Tabing meluncurkan website resmi sebagai sarana informasi dan komunikasi antara sekolah, orang tua wali murid, dan masyarakat." }];
+    render();
+  } catch (e) { say(e.message, false); }
+}
+function render() {
+  $("list").innerHTML = items.length ? items.map((n, i) => `
+    <div class="item">
+      <div class="thumb" style="${n.image ? `background-image:url('${esc(n.image)}')` : ""}"></div>
+      <div class="grow"><div class="t">${esc(n.title)}</div>
+        <div class="m"><span class="badge">${esc(n.category)}</span> ${esc(n.date || "")}</div></div>
+      <div class="row">
+        <button class="sec" onclick="move(${i},-1)" ${i === 0 ? "disabled" : ""} title="Naik">▲</button>
+        <button class="sec" onclick="move(${i},1)" ${i === items.length - 1 ? "disabled" : ""} title="Turun">▼</button>
+        <button class="sec" onclick="edit(${i})">Edit</button>
+        <button class="dan" onclick="del(${i})">Hapus</button>
+      </div>
+    </div>`).join("") : '<p class="m">Belum ada berita. Klik “Tambah baru”.</p>';
+}
+async function persist(okMsg) {
+  try { await api("news", "PUT", { items }); say(okMsg || "Tersimpan dan sudah tampil di website."); return true; }
+  catch (e) { say(e.message, false); return false; }
+}
+async function move(i, d) { const j = i + d; [items[i], items[j]] = [items[j], items[i]]; render(); await persist("Urutan disimpan."); }
+async function del(i) { if (!confirm(`Hapus “${items[i].title}”?`)) return; const bak = items.slice(); items.splice(i, 1); render(); if (!(await persist("Dihapus."))) { items = bak; render(); } }
+
+function edit(i) {
+  editing = i; const n = i === null ? {} : items[i]; img = n.image || "";
+  $("editTitle").textContent = i === null ? "Tambah baru" : "Edit";
+  $("fTitle").value = n.title || ""; $("fCat").value = n.category || "Pengumuman";
+  $("fDate").value = n.dateISO || today(); $("fAuthor").value = n.author || "Admin Sekolah";
+  $("fExc").value = n.excerpt || ""; $("fBody").value = (n.content || "").replace(/\\n/g, "\n").split("\n\n").join("\n\n");
+  $("fFile").value = ""; showImg();
+  $("editCard").classList.remove("hide"); $("editCard").scrollIntoView({ behavior: "smooth" });
+}
+function showImg() { $("prev").classList.toggle("hide", !img); $("btnRmImg").classList.toggle("hide", !img); if (img) $("prev").src = img; }
+
+async function shrink(file) {
+  const b = await createImageBitmap(file), s = Math.min(1, 1280 / Math.max(b.width, b.height));
+  const c = document.createElement("canvas"); c.width = Math.round(b.width * s); c.height = Math.round(b.height * s);
+  c.getContext("2d").drawImage(b, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.82);
+}
+$("fFile").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try { say("Mengunggah gambar…"); const d = await api("img", "POST", { data: await shrink(f) }); img = d.url; showImg(); say("Gambar siap. Klik “Simpan & terbitkan”."); }
+  catch (er) { say(er.message, false); }
+};
+$("btnRmImg").onclick = () => { img = ""; $("fFile").value = ""; showImg(); };
+
+$("btnSave").onclick = async () => {
+  const title = $("fTitle").value.trim(), exc = $("fExc").value.trim(), body = $("fBody").value.trim();
+  if (!title || !exc || !body) return say("Judul, ringkasan, dan isi wajib diisi.", false);
+  const iso = $("fDate").value || today(), cat = $("fCat").value;
+  const n = {
+    id: editing === null ? Date.now() : items[editing].id, title, category: cat, date: fmtDate(iso), dateISO: iso,
+    author: $("fAuthor").value.trim() || "Admin Sekolah", excerpt: exc,
+    content: body.split(/\n\s*\n/).map((p) => p.replace(/\n/g, " ").trim()).join("\n\n"),
+    gradient: STYLE[cat].gradient, icon: STYLE[cat].icon, image: img || ""
+  };
+  const bak = items.slice();
+  if (editing === null) items.unshift(n); else items[editing] = n;
+  $("btnSave").disabled = true;
+  if (await persist()) { $("editCard").classList.add("hide"); render(); } else items = bak;
+  $("btnSave").disabled = false;
+};
+$("btnCancel").onclick = () => $("editCard").classList.add("hide");
+$("btnNew").onclick = () => edit(null);
+$("btnOut").onclick = logout;
+$("btnLogin").onclick = async () => {
+  try { const d = await api("login", "POST", { password: $("pw").value }); token = d.token; sessionStorage.setItem("tok", token); $("pw").value = ""; enter(); }
+  catch (e) { say(e.message, false); }
+};
+$("pw").addEventListener("keydown", (e) => e.key === "Enter" && $("btnLogin").click());
+if (token) enter();
+</script>
+</body>
+</html>
