@@ -21,6 +21,7 @@ export default async (req) => {
 
   // ---- Publik ----
   if (path === "news" && req.method === "GET") return json((await db.get("news", { type: "json" })) ?? null);
+  if (path === "gallery" && req.method === "GET") return json((await db.get("gallery", { type: "json" })) ?? null);
 
   if (path.startsWith("img/") && req.method === "GET") {
     const id = path.slice(4);
@@ -48,6 +49,32 @@ export default async (req) => {
     const { items } = await req.json().catch(() => ({}));
     if (!Array.isArray(items) || items.length > 500) return json({ error: "Data tidak valid" }, 400);
     await db.setJSON("news", items);
+    return json({ ok: true });
+  }
+
+  if (path === "gallery" && req.method === "PUT") {
+    const { items } = await req.json().catch(() => ({}));
+    if (!Array.isArray(items) || items.length > 200) return json({ error: "Data tidak valid" }, 400);
+    const cats = ["Kegiatan Belajar", "Ekstrakurikuler", "Prestasi", "Acara Sekolah"];
+    const clean = [];
+    for (const g of items) {
+      if (!g || !/^\/api\/img\/[a-f0-9-]{36}$/.test(g.image || "")) return json({ error: "Alamat gambar tidak valid" }, 400);
+      clean.push({
+        id: Number(g.id) || Date.now(),
+        title: String(g.title ?? "").slice(0, 100),
+        category: cats.includes(g.category) ? g.category : "Acara Sekolah",
+        desc: String(g.desc ?? "").slice(0, 250),
+        image: g.image,
+      });
+    }
+    await db.setJSON("gallery", clean);
+    return json({ ok: true });
+  }
+
+  if (path.startsWith("img/") && req.method === "DELETE") {
+    const id = path.slice(4);
+    if (!/^[a-f0-9-]{36}$/.test(id)) return json({ error: "Tidak valid" }, 400);
+    await imgs.delete(id);
     return json({ ok: true });
   }
 
