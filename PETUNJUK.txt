@@ -1,0 +1,12 @@
+FILE YANG BERUBAH / BARU (3 file)
+=================================
+1. netlify/functions/api.mjs   -> GANTI file lama dengan yang ini (ada jalur galeri baru)
+2. public/index.html           -> GANTI file lama (galeri tampil + jam digital + foto kepala sekolah)
+3. public/admin/galeri.html    -> FILE BARU (halaman admin galeri)
+
+Cara memasang: di GitHub, buka repository, upload ketiga file di atas ke folder yang
+sama persis (netlify/functions, public, public/admin), lalu Commit. Netlify otomatis
+memperbarui situs.
+
+Cara memakai: buka  https://NAMA-SITUS.netlify.app/admin/galeri.html
+Masuk dengan kata sandi admin yang sama, lalu tambah/edit/hapus foto.
