@@ -99,7 +99,6 @@
         .ann-marquee { overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent); }
         .ann-track { display: inline-flex; white-space: nowrap; animation: ann-marquee var(--ann-dur, 30s) linear infinite; will-change: transform; }
         .ann-marquee:hover .ann-track { animation-play-state: paused; }
-        @media (prefers-reduced-motion: reduce) { .ann-track { animation: none; } .ann-marquee { overflow-x: auto; } }
         /* Sembunyikan scrollbar horizontal (tetap bisa digeser) */
         #teacher-grid, .ann-marquee { scrollbar-width: none; -ms-overflow-style: none; }
         #teacher-grid::-webkit-scrollbar, .ann-marquee::-webkit-scrollbar { display: none; width: 0; height: 0; }
